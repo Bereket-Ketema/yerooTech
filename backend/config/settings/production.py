@@ -48,15 +48,28 @@ db_host = os.environ.get('DB_HOST', '').strip()
 
 if database_url:
     url = urllib.parse.urlparse(database_url)
+    query_params = dict(urllib.parse.parse_qsl(url.query))
+
+    # Build psycopg2 connection OPTIONS from query string (sslmode, channel_binding, etc.)
+    db_options = {}
+    if query_params.get('sslmode'):
+        db_options['sslmode'] = query_params['sslmode']
+    if query_params.get('channel_binding'):
+        db_options['channel_binding'] = query_params['channel_binding']
+
+    # URL-decode the database name (handles spaces like "yeroo%20Tech" -> "yeroo Tech")
+    db_name = urllib.parse.unquote(url.path[1:]) if url.path.startswith('/') else urllib.parse.unquote(url.path)
+
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': url.path[1:] if url.path.startswith('/') else url.path,
+            'NAME': db_name,
             'USER': url.username or '',
             'PASSWORD': url.password or '',
             'HOST': url.hostname or '',
             'PORT': str(url.port or 5432),
             'CONN_MAX_AGE': 600,
+            'OPTIONS': db_options,
         }
     }
 elif db_host and db_host not in ('localhost', '127.0.0.1', '/tmp'):
