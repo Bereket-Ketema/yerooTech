@@ -77,6 +77,15 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
                 seconds=settings.PIN_CODE_EXPIRY_SECONDS
             )
         session.save()
+
+        from apps.notifications.utils import notify_group_participants
+        notify_group_participants(
+            session.group,
+            title=f'Session Started: {session.title}',
+            message=f'Attendance is now open for "{session.title}" in {session.group.name}.',
+            action_url='/participant',
+        )
+
         return Response({
             'success': True,
             'message': 'Session started.',
@@ -350,6 +359,15 @@ class SubmitQRAttendanceView(APIView):
             gps_distance_meters=gps_distance,
         )
 
+        from apps.notifications.utils import create_notification
+        create_notification(
+            user=request.user,
+            title='Attendance Recorded (QR)',
+            message=f'You were marked {att_status} for "{session.title}".',
+            notification_type='attendance_confirm',
+            action_url='/participant/history',
+        )
+
         return Response({
             'success': True,
             'message': f'Attendance recorded as {att_status}.',
@@ -445,6 +463,15 @@ class SubmitGPSAttendanceView(APIView):
             gps_distance_meters=distance,
         )
 
+        from apps.notifications.utils import create_notification
+        create_notification(
+            user=request.user,
+            title='Attendance Recorded (GPS)',
+            message=f'You were marked {att_status} for "{session.title}" ({distance:.0f}m away).',
+            notification_type='attendance_confirm',
+            action_url='/participant/history',
+        )
+
         return Response({
             'success': True,
             'message': f'Attendance recorded as {att_status}. Distance: {distance:.0f}m.',
@@ -530,6 +557,15 @@ class SubmitPINAttendanceView(APIView):
             participant=request.user,
             status=att_status,
             method_used='pin',
+        )
+
+        from apps.notifications.utils import create_notification
+        create_notification(
+            user=request.user,
+            title='Attendance Recorded (PIN)',
+            message=f'You were marked {att_status} for "{session.title}".',
+            notification_type='attendance_confirm',
+            action_url='/participant/history',
         )
 
         return Response({

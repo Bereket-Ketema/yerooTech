@@ -35,6 +35,14 @@ class RegisterAttendanceTakerView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         tokens = get_tokens_for_user(user)
+
+        from apps.notifications.utils import notify_platform_admins
+        notify_platform_admins(
+            title='New Attendance Taker Registration',
+            message=f'{user.full_name} ({user.email}) registered and is awaiting approval.',
+            action_url='/admin/pending',
+        )
+
         return Response({
             'success': True,
             'message': 'Registration successful. Your account is pending admin approval.',
@@ -56,6 +64,15 @@ class RegisterParticipantView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         tokens = get_tokens_for_user(user)
+
+        from apps.notifications.utils import create_notification
+        create_notification(
+            user=user,
+            title='Welcome to YerooTech',
+            message='Your participant account is ready. Join a group or check in to an active session.',
+            action_url='/participant',
+        )
+
         return Response({
             'success': True,
             'message': 'Registration successful.',

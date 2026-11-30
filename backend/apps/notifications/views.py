@@ -41,3 +41,29 @@ class UnreadNotificationCountView(APIView):
         count = Notification.objects.filter(user=request.user, is_read=False).count()
         return Response({'success': True, 'unread_count': count})
 
+
+class DeleteNotificationView(APIView):
+    """Delete a single notification belonging to the user."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request, pk):
+        deleted, _ = Notification.objects.filter(pk=pk, user=request.user).delete()
+        if not deleted:
+            return Response(
+                {'success': False, 'message': 'Notification not found'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response({'success': True, 'message': 'Notification deleted.'})
+
+
+class ClearReadNotificationsView(APIView):
+    """Delete all read notifications for the current user."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request):
+        deleted, _ = Notification.objects.filter(user=request.user, is_read=True).delete()
+        return Response({
+            'success': True,
+            'message': f'Cleared {deleted} read notification(s).',
+        })
+

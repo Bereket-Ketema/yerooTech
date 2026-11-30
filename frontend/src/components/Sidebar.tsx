@@ -46,6 +46,7 @@ export function Sidebar() {
       { name: 'PIN Code Entry', href: '/participant/pin', icon: KeyRound },
       { name: 'My Enrolled Groups', href: '/participant/groups', icon: GraduationCap },
       { name: 'Attendance History', href: '/participant/history', icon: CalendarCheck },
+      { name: 'Notifications', href: '/participant/notifications', icon: Bell },
       { name: 'Profile & Badge', href: '/participant/profile', icon: Settings },
     ];
   } else if (user.role === 'platform_admin') {
@@ -53,6 +54,7 @@ export function Sidebar() {
       { name: 'Admin Overview', href: '/admin', icon: LayoutDashboard },
       { name: 'Pending Approvals', href: '/admin/pending', icon: UserCheck },
       { name: 'User Management', href: '/admin/users', icon: ShieldCheck },
+      { name: 'Notifications', href: '/admin/notifications', icon: Bell },
     ];
   }
 

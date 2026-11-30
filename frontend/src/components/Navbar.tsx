@@ -11,12 +11,23 @@ export function Navbar() {
   const { user, logout } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
 
+  const fetchUnreadCount = () => {
+    if (!user) return;
+    api.get<any>('/notifications/unread-count/')
+      .then(res => setUnreadCount(res.unread_count || 0))
+      .catch(() => {});
+  };
+
   useEffect(() => {
-    if (user) {
-      api.get<any>('/notifications/unread-count/')
-        .then(res => setUnreadCount(res.unread_count || 0))
-        .catch(() => {});
-    }
+    if (!user) return;
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 30000);
+    const onUpdated = () => fetchUnreadCount();
+    window.addEventListener('notifications:updated', onUpdated);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('notifications:updated', onUpdated);
+    };
   }, [user]);
 
   if (!user) return null;
@@ -50,9 +61,10 @@ export function Navbar() {
               user.role === 'attendance_taker'
                 ? '/dashboard/notifications'
                 : user.role === 'participant'
-                ? '/participant'
-                : '/admin'
+                ? '/participant/notifications'
+                : '/admin/notifications'
             }
+            title="Notifications"
             className="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
           >
             <Bell className="w-5 h-5" />

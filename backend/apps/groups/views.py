@@ -184,6 +184,22 @@ class JoinGroupView(generics.CreateAPIView):
                 joined_via='invite_link' if invite_token else 'direct'
             )
 
+        from apps.notifications.utils import create_notification
+        create_notification(
+            user=request.user,
+            title=f'Joined {group.name}',
+            message=f'You are now enrolled in "{group.name}".',
+            notification_type='group_invite',
+            action_url='/participant/groups',
+        )
+        create_notification(
+            user=group.owner,
+            title='New Group Member',
+            message=f'{request.user.full_name} ({request.user.email}) joined "{group.name}".',
+            notification_type='group_invite',
+            action_url=f'/dashboard/groups/{group.id}',
+        )
+
         return Response({
             'success': True,
             'message': f'Successfully joined {group.name}.',
