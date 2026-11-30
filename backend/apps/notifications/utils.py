@@ -7,7 +7,7 @@ def create_notification(
     user,
     title: str,
     message: str,
-    notification_type: str = Notification.NotificationType.SYSTEM,
+    notification_type: str = 'system',
     action_url: str = '',
 ) -> Notification:
     """Create a single notification for a user."""
@@ -24,7 +24,7 @@ def notify_users(
     users,
     title: str,
     message: str,
-    notification_type: str = Notification.NotificationType.SYSTEM,
+    notification_type: str = 'system',
     action_url: str = '',
 ):
     """Bulk-create identical notifications for an iterable of users."""
@@ -46,7 +46,7 @@ def notify_group_participants(
     group,
     title: str,
     message: str,
-    notification_type: str = Notification.NotificationType.SESSION_START,
+    notification_type: str = 'session_start',
     action_url: str = '/participant',
 ):
     """Notify all active participants enrolled in a group."""
@@ -64,7 +64,7 @@ def notify_group_participants(
 def notify_platform_admins(
     title: str,
     message: str,
-    notification_type: str = Notification.NotificationType.ACCOUNT_STATUS,
+    notification_type: str = 'account_status',
     action_url: str = '/admin/pending',
 ):
     """Notify all active platform administrators."""
