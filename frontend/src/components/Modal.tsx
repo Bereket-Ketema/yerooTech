@@ -37,9 +37,9 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'md' }: Mod
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onClick={onClose} />
-      <div className="flex min-h-full items-center justify-center p-4">
+      <div className="flex min-h-full items-center justify-center p-3 sm:p-4">
         <div
-          className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white rounded-2xl shadow-xl border border-slate-100 p-6 z-10 transition-all`}
+          className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white rounded-2xl shadow-xl border border-slate-100 p-4 sm:p-6 z-10 transition-all max-h-[90vh] overflow-y-auto`}
         >
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <h3 className="text-lg font-semibold text-slate-900">{title}</h3>

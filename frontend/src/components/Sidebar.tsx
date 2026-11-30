@@ -17,10 +17,16 @@ import {
   ShieldCheck,
   UserCheck,
   Layers,
-  GraduationCap
+  GraduationCap,
+  X
 } from 'lucide-react';
 
-export function Sidebar() {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { user } = useAuth();
 
@@ -58,10 +64,10 @@ export function Sidebar() {
     ];
   }
 
-  return (
-    <aside className="w-64 bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] flex flex-col justify-between py-6 shrink-0">
+  const navContent = (
+    <div className="flex flex-col justify-between h-full py-6">
       <div className="px-4">
-        <div className="mb-4 px-3">
+        <div className="mb-4 px-3 flex items-center justify-between">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             {user.role === 'attendance_taker'
               ? 'Taker Workspace'
@@ -69,6 +75,16 @@ export function Sidebar() {
               ? 'Participant Portal'
               : 'Administration'}
           </p>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close navigation menu"
+              className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
         <nav className="space-y-1">
           {links.map((item) => {
@@ -78,6 +94,7 @@ export function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => onClose?.()}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-brand-50 text-brand-700 font-semibold'
@@ -98,7 +115,29 @@ export function Sidebar() {
           <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] flex-col shrink-0">
+        {navContent}
+      </aside>
+
+      {/* Mobile Slide-Over Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
+            onClick={onClose}
+          />
+          <aside className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl border-r border-slate-200 z-10 overflow-y-auto">
+            {navContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 

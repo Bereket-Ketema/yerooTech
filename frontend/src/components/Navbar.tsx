@@ -3,11 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import { Bell, LogOut, User as UserIcon, ShieldAlert } from 'lucide-react';
+import { Bell, LogOut, Menu, ShieldAlert } from 'lucide-react';
 import { Badge } from './Badge';
 import { api } from '@/lib/api';
 
-export function Navbar() {
+interface NavbarProps {
+  onMenuClick?: () => void;
+}
+
+export function Navbar({ onMenuClick }: NavbarProps) {
   const { user, logout } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -42,20 +46,30 @@ export function Navbar() {
           </span>
         </div>
       )}
-      <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 text-brand-900 font-extrabold text-lg tracking-tight">
-            <span className="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-sm font-black shadow-sm">
+      <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          {onMenuClick && (
+            <button
+              type="button"
+              onClick={onMenuClick}
+              aria-label="Open navigation menu"
+              className="md:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
+          <Link href="/" className="flex items-center gap-2 text-brand-900 font-extrabold text-base sm:text-lg tracking-tight truncate">
+            <span className="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-sm font-black shadow-sm shrink-0">
               Y
             </span>
             <span>YerooTech</span>
-            <span className="text-xs px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-semibold border border-brand-200">
+            <span className="hidden sm:inline-block text-xs px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-semibold border border-brand-200">
               SaaS
             </span>
           </Link>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <Link
             href={
               user.role === 'attendance_taker'

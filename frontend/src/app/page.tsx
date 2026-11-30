@@ -24,38 +24,39 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Public Navigation */}
-      <header className="h-20 border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50 px-6 lg:px-12 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-brand-500/20">
+      <header className="h-16 sm:h-20 border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 lg:px-12 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-black text-lg sm:text-xl shadow-md shadow-brand-500/20 shrink-0">
             Y
           </span>
-          <div>
-            <span className="font-extrabold text-xl text-slate-900 tracking-tight">YerooTech</span>
-            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-semibold border border-brand-200">
+          <div className="flex items-center truncate">
+            <span className="font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight">YerooTech</span>
+            <span className="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-semibold border border-brand-200">
               SaaS v2.0
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Link
             href="/login"
-            className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
+            className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
           >
             Sign In
           </Link>
           <Link
             href="/register"
-            className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-colors flex items-center gap-1.5"
+            className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-colors flex items-center gap-1.5"
           >
-            <span>Register as Taker</span>
-            <ArrowRight className="w-4 h-4" />
+            <span className="sm:hidden">Register</span>
+            <span className="hidden sm:inline">Register as Taker</span>
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </Link>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="pt-20 pb-16 px-6 lg:px-12 max-w-7xl mx-auto text-center">
+      <section className="pt-12 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-6">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Transforming Prototype into Enterprise Multi-Tenant SaaS</span>

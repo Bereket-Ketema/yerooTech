@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { Navbar } from '@/components/Navbar';
@@ -26,6 +26,7 @@ export default function ParticipantLayout({
   const { user, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -51,12 +52,10 @@ export default function ParticipantLayout({
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col pb-20 md:pb-0">
-      <Navbar />
-      <div className="flex flex-1">
-        <div className="hidden md:block">
-          <Sidebar />
-        </div>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">
+      <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
+      <div className="flex flex-1 min-w-0">
+        <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">
           {children}
         </main>
       </div>
