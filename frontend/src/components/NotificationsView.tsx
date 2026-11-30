@@ -170,21 +170,19 @@ export function NotificationsView() {
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
         <button
           onClick={() => setFilter('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-            filter === 'all'
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${filter === 'all'
               ? 'bg-slate-900 text-white'
               : 'text-slate-600 hover:bg-slate-100'
-          }`}
+            }`}
         >
           All ({notifications.length})
         </button>
         <button
           onClick={() => setFilter('unread')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-            filter === 'unread'
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${filter === 'unread'
               ? 'bg-slate-900 text-white'
               : 'text-slate-600 hover:bg-slate-100'
-          }`}
+            }`}
         >
           Unread ({unreadCount})
         </button>
@@ -211,9 +209,8 @@ export function NotificationsView() {
             return (
               <div
                 key={item.id}
-                className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition-colors ${
-                  item.is_read ? 'bg-white' : 'bg-brand-50/40'
-                }`}
+                className={`p-4 sm:p-5 flex items-start justify-between gap-4 transition-colors ${item.is_read ? 'bg-white' : 'bg-brand-50/40'
+                  }`}
               >
                 <div className="flex items-start gap-3.5 min-w-0">
                   <div
