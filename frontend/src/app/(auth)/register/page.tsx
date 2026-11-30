@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { PasswordInput } from '@/components/PasswordInput';
 import {
   Lock,
   Mail,
@@ -192,14 +193,13 @@ export default function RegisterTakerPage() {
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                     Password
                   </label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     required
                     minLength={8}
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     placeholder="Min 8 characters"
-                    className="block w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
+                    className="py-2"
                   />
                 </div>
 
@@ -207,13 +207,12 @@ export default function RegisterTakerPage() {
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                     Confirm Password
                   </label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     required
                     value={form.confirm_password}
                     onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
                     placeholder="Repeat password"
-                    className="block w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
+                    className="py-2"
                   />
                 </div>
               </div>

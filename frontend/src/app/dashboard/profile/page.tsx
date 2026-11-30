@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { TenantProfile } from '@/lib/types';
 import { LoadingSpinner } from '@/components/EmptyState';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Building2, User as UserIcon, Lock, Save, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function TenantProfilePage() {
@@ -223,12 +224,11 @@ export default function TenantProfilePage() {
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
               Current Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={oldPassword}
               onChange={(e) => setOldPassword(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
+              className="py-2"
             />
           </div>
 
@@ -237,13 +237,12 @@ export default function TenantProfilePage() {
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                 New Password
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
+                className="py-2"
               />
             </div>
 
@@ -251,12 +250,11 @@ export default function TenantProfilePage() {
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                 Confirm New Password
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
+                className="py-2"
               />
             </div>
           </div>

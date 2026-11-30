@@ -42,6 +42,19 @@ export class ApiError extends Error {
   }
 }
 
+const PUBLIC_AUTH_ENDPOINTS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/register/participant',
+  '/auth/google',
+  '/auth/token/refresh',
+];
+
+function isPublicAuthEndpoint(endpoint: string): boolean {
+  const normalized = endpoint.split('?')[0].replace(/\/+$/, '');
+  return PUBLIC_AUTH_ENDPOINTS.includes(normalized);
+}
+
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = buildApiUrl(endpoint);
   const headers = new Headers(options.headers || {});
@@ -50,8 +63,8 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     headers.set('Content-Type', 'application/json');
   }
 
-  // Inject JWT token if available in localStorage
-  if (typeof window !== 'undefined') {
+  // Inject JWT token if available in localStorage (skip on public auth endpoints)
+  if (typeof window !== 'undefined' && !isPublicAuthEndpoint(endpoint)) {
     const token = localStorage.getItem('access_token');
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);

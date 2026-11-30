@@ -35,33 +35,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(false);
   }, []);
 
-  const login = async (email: string, password: string): Promise<User> => {
-    const res: any = await api.post('/auth/login/', { email, password });
-    const { user: userData, tokens } = res.data;
+  const clearStoredAuth = () => {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('user_profile');
+  };
+
+  const persistAuth = (userData: User, tokens: { access: string; refresh: string }) => {
     localStorage.setItem('access_token', tokens.access);
     localStorage.setItem('refresh_token', tokens.refresh);
     localStorage.setItem('user_profile', JSON.stringify(userData));
     setUser(userData);
+  };
+
+  const login = async (email: string, password: string): Promise<User> => {
+    clearStoredAuth();
+    const res: any = await api.post('/auth/login/', { email, password });
+    const { user: userData, tokens } = res.data;
+    persistAuth(userData, tokens);
     return userData;
   };
 
   const registerTaker = async (data: any): Promise<User> => {
+    clearStoredAuth();
     const res: any = await api.post('/auth/register/', data);
     const { user: userData, tokens } = res.data;
-    localStorage.setItem('access_token', tokens.access);
-    localStorage.setItem('refresh_token', tokens.refresh);
-    localStorage.setItem('user_profile', JSON.stringify(userData));
-    setUser(userData);
+    persistAuth(userData, tokens);
     return userData;
   };
 
   const registerParticipant = async (data: any): Promise<User> => {
+    clearStoredAuth();
     const res: any = await api.post('/auth/register/participant/', data);
     const { user: userData, tokens } = res.data;
-    localStorage.setItem('access_token', tokens.access);
-    localStorage.setItem('refresh_token', tokens.refresh);
-    localStorage.setItem('user_profile', JSON.stringify(userData));
-    setUser(userData);
+    persistAuth(userData, tokens);
     return userData;
   };
 

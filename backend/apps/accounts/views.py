@@ -27,6 +27,7 @@ from apps.core.utils import generate_otp
 class RegisterAttendanceTakerView(generics.CreateAPIView):
     """Register a new attendance taker. Account starts as PENDING."""
     serializer_class = UserRegistrationSerializer
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def create(self, request, *args, **kwargs):
@@ -47,6 +48,7 @@ class RegisterAttendanceTakerView(generics.CreateAPIView):
 class RegisterParticipantView(generics.CreateAPIView):
     """Register a new participant. Auto-approved."""
     serializer_class = ParticipantRegistrationSerializer
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def create(self, request, *args, **kwargs):
@@ -66,6 +68,7 @@ class RegisterParticipantView(generics.CreateAPIView):
 
 class LoginView(APIView):
     """Login with email and password."""
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
@@ -85,6 +88,7 @@ class LoginView(APIView):
 
 class GoogleAuthView(APIView):
     """Authenticate with Google OAuth."""
+    authentication_classes = []
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
