@@ -96,15 +96,62 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     data = await response.text();
   }
 
-  if (!response.ok) {
-    let errorMsg = 'An unexpected error occurred';
-    if (data && typeof data === 'object') {
-      if (data.message) errorMsg = data.message;
-      else if (data.detail) errorMsg = data.detail;
-      else if (data.error && data.error.detail) errorMsg = JSON.stringify(data.error.detail);
-      else errorMsg = JSON.stringify(data);
+function formatFieldName(key: string): string {
+  const cleaned = key.replace(/_/g, ' ').trim();
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
+function extractErrorMessages(value: unknown): string[] {
+  if (value === null || value === undefined) return [];
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed ? [trimmed] : [];
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return [String(value)];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => extractErrorMessages(item));
+  }
+  if (typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    const messages: string[] = [];
+    for (const [key, val] of Object.entries(obj)) {
+      const nested = extractErrorMessages(val);
+      if (nested.length === 0) continue;
+      if (key === 'non_field_errors' || key === 'detail' || key === 'message') {
+        messages.push(...nested);
+      } else {
+        messages.push(`${formatFieldName(key)}: ${nested.join(' ')}`);
+      }
     }
-    throw new ApiError(errorMsg, response.status, data);
+    return messages;
+  }
+  return [];
+}
+
+function formatApiError(data: any, status: number): string {
+  if (typeof data === 'string') {
+    const trimmed = data.trim();
+    if (!trimmed || trimmed.startsWith('<')) {
+      return `Request failed (${status}). Please try again.`;
+    }
+    return trimmed;
+  }
+
+  if (data && typeof data === 'object') {
+    const target = data.message ?? data.detail ?? data.error?.detail ?? data.error ?? data;
+    const extracted = extractErrorMessages(target);
+    if (extracted.length > 0) {
+      return extracted.join(' ');
+    }
+  }
+
+  return `Request failed (${status}). Please try again.`;
+}
+
+  if (!response.ok) {
+    throw new ApiError(formatApiError(data, response.status), response.status, data);
   }
 
   return data as T;

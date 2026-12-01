@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { PasswordInput } from '@/components/PasswordInput';
+import { PasswordStrengthMeter } from '@/components/PasswordStrengthMeter';
 import {
   Lock,
   Mail,
@@ -201,6 +202,7 @@ export default function RegisterTakerPage() {
                     placeholder="Min 8 characters"
                     className="py-2"
                   />
+                  <PasswordStrengthMeter password={form.password} />
                 </div>
 
                 <div>

@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { TenantProfile } from '@/lib/types';
 import { LoadingSpinner } from '@/components/EmptyState';
 import { PasswordInput } from '@/components/PasswordInput';
+import { PasswordStrengthMeter } from '@/components/PasswordStrengthMeter';
 import { Building2, User as UserIcon, Lock, Save, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function TenantProfilePage() {
@@ -244,6 +245,7 @@ export default function TenantProfilePage() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="py-2"
               />
+              <PasswordStrengthMeter password={newPassword} />
             </div>
 
             <div>
