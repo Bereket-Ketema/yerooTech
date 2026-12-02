@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { AttendanceGroup } from '@/lib/types';
+import { AttendanceGroup, AttendanceSession } from '@/lib/types';
 import { StatCard } from '@/components/StatCard';
 import { LoadingSpinner } from '@/components/EmptyState';
 import {
@@ -20,7 +20,9 @@ import {
 
 export default function ReportsPage() {
   const [groups, setGroups] = useState<AttendanceGroup[]>([]);
+  const [sessions, setSessions] = useState<AttendanceSession[]>([]);
   const [selectedGroup, setSelectedGroup] = useState('');
+  const [selectedSession, setSelectedSession] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [summary, setSummary] = useState<any>(null);
@@ -28,29 +30,42 @@ export default function ReportsPage() {
   const [exporting, setExporting] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchGroups();
-    fetchAnalytics();
+    fetchFilterOptions();
   }, []);
 
-  const fetchGroups = async () => {
+  useEffect(() => {
+    fetchAnalytics();
+  }, [selectedGroup, selectedSession, startDate, endDate]);
+
+  const fetchFilterOptions = async () => {
     try {
-      const res: any = await api.get('/groups/');
-      const list = res.results || res.data || res;
-      setGroups(Array.isArray(list) ? list : []);
+      const [grpRes, sessRes]: any = await Promise.all([
+        api.get('/groups/'),
+        api.get('/attendance/sessions/'),
+      ]);
+      const grpList = grpRes.results || grpRes.data || grpRes;
+      const sessList = sessRes.results || sessRes.data || sessRes;
+      setGroups(Array.isArray(grpList) ? grpList : []);
+      setSessions(Array.isArray(sessList) ? sessList : []);
     } catch (e) {
       console.error(e);
     }
   };
 
+  const buildFilterQuery = () => {
+    const params = new URLSearchParams();
+    if (selectedGroup) params.set('group_id', selectedGroup);
+    if (selectedSession) params.set('session_id', selectedSession);
+    if (startDate) params.set('start_date', startDate);
+    if (endDate) params.set('end_date', endDate);
+    return params.toString();
+  };
+
   const fetchAnalytics = async () => {
     try {
       setLoading(true);
-      let query = '';
-      if (selectedGroup) query += `group_id=${selectedGroup}&`;
-      if (startDate) query += `start_date=${startDate}&`;
-      if (endDate) query += `end_date=${endDate}&`;
-
-      const res: any = await api.get(`/reports/summary/?${query}`);
+      const query = buildFilterQuery();
+      const res: any = await api.get(`/reports/summary/${query ? `?${query}` : ''}`);
       setSummary(res.data);
     } catch (e) {
       console.error(e);
@@ -62,10 +77,9 @@ export default function ReportsPage() {
   const handleExport = async (format: 'csv' | 'excel' | 'pdf') => {
     try {
       setExporting(format);
-      let query = '';
-      if (selectedGroup) query += `group_id=${selectedGroup}&`;
+      const query = buildFilterQuery();
 
-      const blob: any = await api.get(`/reports/export/${format}/?${query}`);
+      const blob: any = await api.get(`/reports/export/${format}/${query ? `?${query}` : ''}`);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -80,6 +94,10 @@ export default function ReportsPage() {
       setExporting(null);
     }
   };
+
+  const filteredSessions = selectedGroup
+    ? sessions.filter((s) => s.group === selectedGroup)
+    : sessions;
 
   return (
     <div className="space-y-6">
@@ -132,12 +150,28 @@ export default function ReportsPage() {
 
         <select
           value={selectedGroup}
-          onChange={(e) => setSelectedGroup(e.target.value)}
+          onChange={(e) => {
+            setSelectedGroup(e.target.value);
+            setSelectedSession('');
+          }}
           className="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium outline-none"
         >
           <option value="">All Attendance Groups</option>
           {groups.map((g) => (
             <option key={g.id} value={g.id}>{g.name}</option>
+          ))}
+        </select>
+
+        <select
+          value={selectedSession}
+          onChange={(e) => setSelectedSession(e.target.value)}
+          className="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium outline-none max-w-full sm:max-w-[260px]"
+        >
+          <option value="">All Sessions</option>
+          {filteredSessions.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.title} ({s.session_date})
+            </option>
           ))}
         </select>
 

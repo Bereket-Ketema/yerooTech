@@ -28,6 +28,31 @@ except ImportError:
     REPORTLAB_AVAILABLE = False
 
 
+def _get_filtered_records(request):
+    """Build filtered AttendanceRecord queryset for report exports."""
+    user = request.user
+    group_id = request.query_params.get('group_id')
+    session_id = request.query_params.get('session_id')
+    start_date = request.query_params.get('start_date')
+    end_date = request.query_params.get('end_date')
+
+    records = AttendanceRecord.objects.filter(session__owner=user).select_related(
+        'participant', 'session', 'session__group'
+    ).order_by('-recorded_at')
+
+    if session_id:
+        records = records.filter(session_id=session_id)
+    elif group_id:
+        records = records.filter(session__group_id=group_id)
+
+    if start_date:
+        records = records.filter(session__session_date__gte=start_date)
+    if end_date:
+        records = records.filter(session__session_date__lte=end_date)
+
+    return records
+
+
 class AttendanceAnalyticsSummaryView(APIView):
     """Aggregate analytics for attendance taker."""
     permission_classes = [IsApprovedAttendanceTaker]
@@ -35,13 +60,17 @@ class AttendanceAnalyticsSummaryView(APIView):
     def get(self, request):
         user = request.user
         group_id = request.query_params.get('group_id')
+        session_id = request.query_params.get('session_id')
         start_date = request.query_params.get('start_date')
         end_date = request.query_params.get('end_date')
 
         sessions = AttendanceSession.objects.filter(owner=user)
         records = AttendanceRecord.objects.filter(session__owner=user)
 
-        if group_id:
+        if session_id:
+            sessions = sessions.filter(id=session_id)
+            records = records.filter(session_id=session_id)
+        elif group_id:
             sessions = sessions.filter(group_id=group_id)
             records = records.filter(session__group_id=group_id)
 
@@ -93,18 +122,7 @@ class ExportAttendanceCSVView(APIView):
     permission_classes = [IsApprovedAttendanceTaker]
 
     def get(self, request):
-        user = request.user
-        group_id = request.query_params.get('group_id')
-        session_id = request.query_params.get('session_id')
-
-        records = AttendanceRecord.objects.filter(session__owner=user).select_related(
-            'participant', 'session', 'session__group'
-        ).order_by('-recorded_at')
-
-        if session_id:
-            records = records.filter(session_id=session_id)
-        elif group_id:
-            records = records.filter(session__group_id=group_id)
+        records = _get_filtered_records(request)
 
         response = HttpResponse(content_type='text/csv')
         filename = f"attendance_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
@@ -143,18 +161,7 @@ class ExportAttendanceExcelView(APIView):
         if not OPENPYXL_AVAILABLE:
             return Response({'error': 'openpyxl library not installed.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-        user = request.user
-        group_id = request.query_params.get('group_id')
-        session_id = request.query_params.get('session_id')
-
-        records = AttendanceRecord.objects.filter(session__owner=user).select_related(
-            'participant', 'session', 'session__group'
-        ).order_by('-recorded_at')
-
-        if session_id:
-            records = records.filter(session_id=session_id)
-        elif group_id:
-            records = records.filter(session__group_id=group_id)
+        records = _get_filtered_records(request)
 
         wb = openpyxl.Workbook()
         ws = wb.active
@@ -219,17 +226,7 @@ class ExportAttendancePDFView(APIView):
             return Response({'error': 'reportlab library not installed.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         user = request.user
-        group_id = request.query_params.get('group_id')
-        session_id = request.query_params.get('session_id')
-
-        records = AttendanceRecord.objects.filter(session__owner=user).select_related(
-            'participant', 'session', 'session__group'
-        ).order_by('-recorded_at')
-
-        if session_id:
-            records = records.filter(session_id=session_id)
-        elif group_id:
-            records = records.filter(session__group_id=group_id)
+        records = _get_filtered_records(request)
 
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(
