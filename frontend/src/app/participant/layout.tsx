@@ -15,7 +15,8 @@ import {
   KeyRound,
   GraduationCap,
   CalendarCheck,
-  User as UserIcon
+  User as UserIcon,
+  ShieldAlert
 } from 'lucide-react';
 
 export default function ParticipantLayout({
@@ -53,6 +54,20 @@ export default function ParticipantLayout({
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col pb-20 md:pb-0">
       <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
+      {user.must_change_password && (
+        <div className="bg-amber-500 text-white px-4 py-2 text-xs font-medium flex flex-wrap items-center justify-center gap-2 shadow-inner">
+          <ShieldAlert className="w-4 h-4 shrink-0" />
+          <span>
+            You are using a temporary password created by your instructor. Please update your password for security.
+          </span>
+          <Link
+            href="/participant/profile#password"
+            className="underline font-bold hover:text-amber-100"
+          >
+            Change Password &rarr;
+          </Link>
+        </div>
+      )}
       <div className="flex flex-1 min-w-0">
         <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">

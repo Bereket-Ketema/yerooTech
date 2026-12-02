@@ -119,7 +119,7 @@ export default function JoinGroupPage() {
                   Sign In to Existing Account
                 </Link>
                 <Link
-                  href="/register/participant"
+                  href={`/register/participant?code=${token}`}
                   className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors"
                 >
                   Register New Participant Account

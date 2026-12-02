@@ -13,6 +13,7 @@ export interface User {
   avatar_url?: string;
   phone_verified?: boolean;
   email_verified?: boolean;
+  must_change_password?: boolean;
   date_joined?: string;
   tenant_profile?: TenantProfile;
 }

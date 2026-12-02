@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
@@ -27,9 +27,20 @@ export default function RegisterParticipantPage() {
     last_name: '',
     email: '',
     phone_number: '',
+    group_code: '',
     password: '',
     confirm_password: '',
   });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code') || params.get('group') || '';
+      if (code) {
+        setForm((prev) => ({ ...prev, group_code: code }));
+      }
+    }
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -154,6 +165,24 @@ export default function RegisterParticipantPage() {
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="student@university.edu"
                   className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                Group / Invite Code <span className="text-slate-400 font-normal normal-case">(Optional — auto-joins group)</span>
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <GraduationCap className="w-4 h-4" />
+                </div>
+                <input
+                  type="text"
+                  value={form.group_code}
+                  onChange={(e) => setForm({ ...form, group_code: e.target.value })}
+                  placeholder="Enter 8-char group code or invite token"
+                  className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none font-mono"
                 />
               </div>
             </div>
