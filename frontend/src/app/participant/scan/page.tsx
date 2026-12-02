@@ -45,7 +45,7 @@ export default function ParticipantScanPage() {
   const [gpsCoords, setGpsCoords] = useState<{ latitude?: number; longitude?: number }>({});
   const [activeSessions, setActiveSessions] = useState<AttendanceSession[]>([]);
 
-  const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'denied' | 'unsupported'>('idle');
+  const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'completed' | 'denied' | 'unsupported'>('idle');
   const [cameraError, setCameraError] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -85,6 +85,8 @@ export default function ParticipantScanPage() {
       }
 
       const res: any = await api.post('/attendance/submit/qr/', payload);
+      stopCamera();
+      setCameraState('completed');
       setResult({
         success: true,
         message: res.message || 'Attendance submitted successfully!',
@@ -189,7 +191,9 @@ export default function ParticipantScanPage() {
       .then((res) => {
         const list = res.results || res.data || res;
         if (Array.isArray(list)) {
-          setActiveSessions(list.filter((s) => s.attendance_method === 'qr_code'));
+          setActiveSessions(
+            list.filter((s) => (s.allowed_methods && s.allowed_methods.length > 0 ? s.allowed_methods.includes('qr_code') : s.attendance_method === 'qr_code'))
+          );
         }
       })
       .catch(() => {});
@@ -244,7 +248,24 @@ export default function ParticipantScanPage() {
             </>
           )}
 
-          {cameraState !== 'active' && (
+          {cameraState === 'completed' && (
+            <div className="relative z-10 p-6 flex flex-col items-center">
+              <CheckCircle2 className="w-12 h-12 text-emerald-400 mb-3" />
+              <p className="text-xs font-semibold text-emerald-300">
+                Attendance Recorded — Camera Turned Off
+              </p>
+              <button
+                type="button"
+                onClick={startCamera}
+                className="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Scan Again</span>
+              </button>
+            </div>
+          )}
+
+          {cameraState !== 'active' && cameraState !== 'completed' && (
             <div className="relative z-10 p-6 flex flex-col items-center">
               <Camera className="w-10 h-10 text-slate-400 mb-3" />
               <p className="text-xs font-semibold text-slate-200">

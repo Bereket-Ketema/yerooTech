@@ -66,12 +66,12 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
         session = self.get_object()
         session.status = AttendanceSession.Status.ACTIVE
         session.start_time = timezone.now()
-        if session.attendance_method == 'qr_code':
+        if session.supports_method('qr_code'):
             session.qr_token = uuid.uuid4()
             session.qr_expires_at = timezone.now() + timedelta(
                 seconds=settings.QR_CODE_EXPIRY_SECONDS
             )
-        if session.attendance_method == 'pin':
+        if session.supports_method('pin'):
             session.pin_code = generate_pin_code(settings.PIN_CODE_LENGTH)
             session.pin_expires_at = timezone.now() + timedelta(
                 seconds=settings.PIN_CODE_EXPIRY_SECONDS
@@ -199,25 +199,37 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
                 'message': 'Participant is not a member of this group.'
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        record, created = AttendanceRecord.objects.update_or_create(
+        existing = AttendanceRecord.objects.filter(
             session=session,
             participant_id=participant_id,
-            defaults={
-                'status': att_status,
-                'method_used': 'manual',
-                'modified_by': request.user,
-                'modification_reason': reason,
-                'is_manually_modified': not created,
-            }
-        )
+        ).first()
 
-        if not created:
+        if existing:
+            old_status = existing.status
+            existing.status = att_status
+            existing.method_used = 'manual'
+            existing.modified_by = request.user
+            existing.modification_reason = reason
+            existing.is_manually_modified = True
+            existing.save()
+            record = existing
+
             AttendanceAuditLog.objects.create(
                 record=record,
                 changed_by=request.user,
-                old_status=record.status,
+                old_status=old_status,
                 new_status=att_status,
                 reason=reason,
+            )
+        else:
+            record = AttendanceRecord.objects.create(
+                session=session,
+                participant_id=participant_id,
+                status=att_status,
+                method_used='manual',
+                modified_by=request.user,
+                modification_reason=reason,
+                is_manually_modified=False,
             )
 
         return Response({
@@ -252,16 +264,35 @@ class AttendanceSessionViewSet(viewsets.ModelViewSet):
                 })
                 continue
 
-            record, created = AttendanceRecord.objects.update_or_create(
+            existing = AttendanceRecord.objects.filter(
                 session=session,
                 participant_id=participant_id,
-                defaults={
-                    'status': att_status,
-                    'method_used': 'manual',
-                    'modified_by': request.user,
-                    'is_manually_modified': not created,
-                }
-            )
+            ).first()
+            if existing:
+                old_status = existing.status
+                existing.status = att_status
+                existing.method_used = 'manual'
+                existing.modified_by = request.user
+                existing.modification_reason = reason
+                existing.is_manually_modified = True
+                existing.save()
+                AttendanceAuditLog.objects.create(
+                    record=existing,
+                    changed_by=request.user,
+                    old_status=old_status,
+                    new_status=att_status,
+                    reason=reason or 'Bulk manual update',
+                )
+            else:
+                AttendanceRecord.objects.create(
+                    session=session,
+                    participant_id=participant_id,
+                    status=att_status,
+                    method_used='manual',
+                    modified_by=request.user,
+                    modification_reason=reason,
+                    is_manually_modified=False,
+                )
             results.append({
                 'participant_id': str(participant_id),
                 'success': True,
@@ -297,6 +328,12 @@ class SubmitQRAttendanceView(APIView):
             return Response({
                 'success': False,
                 'message': 'This attendance session is not active.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if not session.supports_method('qr_code'):
+            return Response({
+                'success': False,
+                'message': 'This session does not accept QR code attendance.'
             }, status=status.HTTP_400_BAD_REQUEST)
 
         # Check QR expiry
@@ -401,7 +438,7 @@ class SubmitGPSAttendanceView(APIView):
                 'message': 'Session is not active.'
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        if session.attendance_method != 'gps':
+        if not session.supports_method('gps'):
             return Response({
                 'success': False,
                 'message': 'This session does not use GPS attendance.'
@@ -504,7 +541,7 @@ class SubmitPINAttendanceView(APIView):
                 'message': 'Session is not active.'
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        if session.attendance_method != 'pin':
+        if not session.supports_method('pin'):
             return Response({
                 'success': False,
                 'message': 'This session does not use PIN attendance.'

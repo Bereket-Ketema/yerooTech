@@ -12,6 +12,7 @@ import {
   User as UserIcon,
   Phone,
   GraduationCap,
+  ArrowLeft,
   ArrowRight,
   AlertCircle,
   Smartphone,
@@ -73,6 +74,15 @@ export default function RegisterParticipantPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-lg mb-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Home</span>
+        </Link>
+      </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link href="/" className="inline-flex items-center gap-2 text-brand-900 font-black text-2xl tracking-tight">
           <span className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center text-lg font-black shadow-md shadow-brand-500/20">

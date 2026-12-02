@@ -36,13 +36,37 @@ export default function SessionsPage() {
     title: '',
     description: '',
     session_date: new Date().toISOString().split('T')[0],
-    attendance_method: 'qr_code',
+    allowed_methods: ['qr_code'] as string[],
     gps_latitude: '',
     gps_longitude: '',
     gps_radius_meters: 100,
     late_threshold_minutes: 15,
     allow_gps_verification: false,
   });
+
+  const METHOD_OPTIONS = [
+    { id: 'qr_code', label: 'Dynamic QR Code' },
+    { id: 'pin', label: 'Temporary PIN' },
+    { id: 'gps', label: 'GPS Geofence' },
+    { id: 'manual', label: 'Manual Roster' },
+  ];
+
+  const toggleMethod = (methodId: string) => {
+    setCreateForm((prev) => {
+      const exists = prev.allowed_methods.includes(methodId);
+      const next = exists
+        ? prev.allowed_methods.filter((m) => m !== methodId)
+        : [...prev.allowed_methods, methodId];
+      return { ...prev, allowed_methods: next.length > 0 ? next : [methodId] };
+    });
+  };
+
+  const selectAllMethods = () => {
+    setCreateForm((prev) => ({
+      ...prev,
+      allowed_methods: METHOD_OPTIONS.map((m) => m.id),
+    }));
+  };
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
@@ -103,14 +127,16 @@ export default function SessionsPage() {
     setCreating(true);
 
     try {
+      const methods = createForm.allowed_methods.length > 0 ? createForm.allowed_methods : ['qr_code'];
       const payload: any = {
         group: createForm.group,
         title: createForm.title,
         description: createForm.description,
         session_date: createForm.session_date,
-        attendance_method: createForm.attendance_method,
+        attendance_method: methods[0],
+        allowed_methods: methods,
         late_threshold_minutes: Number(createForm.late_threshold_minutes),
-        allow_gps_verification: createForm.allow_gps_verification || createForm.attendance_method === 'gps',
+        allow_gps_verification: createForm.allow_gps_verification || methods.includes('gps'),
       };
 
       if (createForm.gps_latitude && createForm.gps_longitude) {
@@ -236,14 +262,13 @@ export default function SessionsPage() {
                     <span className="font-semibold text-slate-800">{session.session_date}</span>
                   </div>
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Method:</span>
-                    <span className="capitalize font-semibold text-brand-700 flex items-center gap-1">
-                      {session.attendance_method === 'qr_code' && <QrCode className="w-3.5 h-3.5 text-brand-600" />}
-                      {session.attendance_method === 'gps' && <MapPin className="w-3.5 h-3.5 text-emerald-600" />}
-                      {session.attendance_method === 'pin' && <KeyRound className="w-3.5 h-3.5 text-amber-600" />}
-                      {session.attendance_method === 'manual' && <Users className="w-3.5 h-3.5 text-purple-600" />}
-                      {session.attendance_method.replace('_', ' ')}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400">Methods:</span>
+                    <span className="capitalize font-semibold text-brand-700 text-right">
+                      {(session.allowed_methods && session.allowed_methods.length > 0
+                        ? session.allowed_methods
+                        : [session.attendance_method]
+                      ).map((m) => m.replace('_', ' ')).join(' + ')}
                     </span>
                   </div>
 
@@ -321,39 +346,56 @@ export default function SessionsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Attendance Date
-              </label>
-              <input
-                type="date"
-                required
-                value={createForm.session_date}
-                onChange={(e) => setCreateForm({ ...createForm, session_date: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+              Attendance Date
+            </label>
+            <input
+              type="date"
+              required
+              value={createForm.session_date}
+              onChange={(e) => setCreateForm({ ...createForm, session_date: e.target.value })}
+              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"
+            />
+          </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                Primary Method
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                Attendance Methods (Select one or more)
               </label>
-              <select
-                value={createForm.attendance_method}
-                onChange={(e) => setCreateForm({ ...createForm, attendance_method: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white"
+              <button
+                type="button"
+                onClick={selectAllMethods}
+                className="text-[11px] font-semibold text-brand-600 hover:text-brand-700"
               >
-                <option value="qr_code">Dynamic QR Code</option>
-                <option value="gps">GPS Location</option>
-                <option value="pin">Temporary PIN Code</option>
-                <option value="manual">Manual Roster</option>
-              </select>
+                Select All
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {METHOD_OPTIONS.map((m) => {
+                const selected = createForm.allowed_methods.includes(m.id);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => toggleMethod(m.id)}
+                    className={`px-3 py-2 rounded-xl border text-xs font-semibold text-left transition-all flex items-center justify-between ${
+                      selected
+                        ? 'bg-brand-50 border-brand-500 text-brand-700'
+                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span>{m.label}</span>
+                    <span className={`w-2 h-2 rounded-full ${selected ? 'bg-brand-600' : 'bg-slate-300'}`} />
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* GPS fields if GPS method or GPS verification enabled */}
-          {(createForm.attendance_method === 'gps' || createForm.allow_gps_verification) && (
+          {(createForm.allowed_methods.includes('gps') || createForm.allow_gps_verification) && (
             <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">

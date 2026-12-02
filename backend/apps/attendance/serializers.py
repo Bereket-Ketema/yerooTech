@@ -17,7 +17,7 @@ class AttendanceSessionSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'group', 'group_name', 'title', 'description',
             'session_date', 'start_time', 'end_time',
-            'attendance_method', 'status', 'qr_token',
+            'attendance_method', 'allowed_methods', 'status', 'qr_token',
             'gps_latitude', 'gps_longitude', 'gps_radius_meters',
             'pin_code', 'pin_expires_at', 'qr_expires_at',
             'late_threshold_minutes', 'allow_gps_verification',
@@ -29,11 +29,17 @@ class AttendanceSessionSerializer(serializers.ModelSerializer):
 
 class AttendanceSessionCreateSerializer(serializers.ModelSerializer):
     """Serializer for creating sessions."""
+    allowed_methods = serializers.ListField(
+        child=serializers.ChoiceField(choices=AttendanceSession.Method.choices),
+        required=False,
+        allow_empty=False,
+    )
+
     class Meta:
         model = AttendanceSession
         fields = [
             'group', 'title', 'description', 'session_date',
-            'start_time', 'end_time', 'attendance_method',
+            'start_time', 'end_time', 'attendance_method', 'allowed_methods',
             'gps_latitude', 'gps_longitude', 'gps_radius_meters',
             'late_threshold_minutes', 'allow_gps_verification'
         ]
@@ -46,6 +52,13 @@ class AttendanceSessionCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data['owner'] = self.context['request'].user
+        methods = validated_data.get('allowed_methods')
+        if methods:
+            validated_data['attendance_method'] = methods[0]
+        else:
+            validated_data['allowed_methods'] = [
+                validated_data.get('attendance_method', AttendanceSession.Method.QR_CODE)
+            ]
         return super().create(validated_data)
 
 

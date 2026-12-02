@@ -144,7 +144,11 @@ export default function ParticipantDashboardPage() {
             </p>
           ) : (
             <div className="space-y-3">
-              {activeSessions.map((sess) => (
+              {activeSessions.map((sess) => {
+                const methods = sess.allowed_methods && sess.allowed_methods.length > 0
+                  ? sess.allowed_methods
+                  : [sess.attendance_method];
+                return (
                 <div
                   key={sess.id}
                   className="p-4 rounded-xl border border-slate-200 hover:border-brand-400 bg-slate-50/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all"
@@ -154,47 +158,48 @@ export default function ParticipantDashboardPage() {
                       {sess.group_name}
                     </span>
                     <h4 className="font-bold text-slate-900 text-sm mt-1">{sess.title}</h4>
-                    <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500">
+                    <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
                       <Clock className="w-3.5 h-3.5" />
                       <span>{sess.session_date}</span>
                       <span>•</span>
                       <span className="capitalize font-semibold text-brand-700">
-                        Method: {sess.attendance_method.replace('_', ' ')}
+                        Methods: {methods.map((m) => m.replace('_', ' ')).join(', ')}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
-                    {sess.attendance_method === 'qr_code' && (
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    {methods.includes('qr_code') && (
                       <Link
                         href="/participant/scan"
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
                       >
                         <QrCode className="w-4 h-4" />
                         <span>Scan QR</span>
                       </Link>
                     )}
-                    {sess.attendance_method === 'gps' && (
+                    {methods.includes('gps') && (
                       <Link
                         href={`/participant/gps?session=${sess.id}`}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
                       >
                         <MapPin className="w-4 h-4" />
-                        <span>Check In via GPS</span>
+                        <span>GPS</span>
                       </Link>
                     )}
-                    {sess.attendance_method === 'pin' && (
+                    {methods.includes('pin') && (
                       <Link
                         href={`/participant/pin?session=${sess.id}`}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
                       >
                         <KeyRound className="w-4 h-4" />
-                        <span>Enter PIN</span>
+                        <span>PIN</span>
                       </Link>
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

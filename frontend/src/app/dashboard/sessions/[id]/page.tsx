@@ -83,7 +83,8 @@ export default function SessionLiveDetailPage() {
       setRecords(recRes.data || []);
       setMembers(memRes.data || []);
 
-      if (sessData.status === 'active' && sessData.attendance_method === 'qr_code') {
+      const supportsQr = sessData.allowed_methods?.includes('qr_code') || sessData.attendance_method === 'qr_code';
+      if (sessData.status === 'active' && supportsQr) {
         fetchQrCode();
       }
     } catch (e) {
@@ -118,7 +119,8 @@ export default function SessionLiveDetailPage() {
     try {
       const res: any = await api.post(`/attendance/sessions/${id}/start/`);
       setSession(res.data);
-      if (res.data.attendance_method === 'qr_code') {
+      const supportsQr = res.data.allowed_methods?.includes('qr_code') || res.data.attendance_method === 'qr_code';
+      if (supportsQr) {
         fetchQrCode();
       }
     } catch (e) {
@@ -343,11 +345,12 @@ export default function SessionLiveDetailPage() {
         </div>
       </div>
 
-      {/* Primary Verification Method Display */}
+      {/* Active Verification Methods Display */}
       {session.status === 'active' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          {session.attendance_method === 'qr_code' && (
-            <div className="text-center max-w-md mx-auto space-y-4">
+        <div className="space-y-6">
+          {(session.allowed_methods?.includes('qr_code') || session.attendance_method === 'qr_code') && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div className="text-center max-w-md mx-auto space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
                   <QrCode className="w-4 h-4 text-brand-600" />
@@ -385,11 +388,13 @@ export default function SessionLiveDetailPage() {
                   </span>
                 )}
               </p>
+              </div>
             </div>
           )}
 
-          {session.attendance_method === 'pin' && (
-            <div className="text-center max-w-sm mx-auto py-4 space-y-3">
+          {(session.allowed_methods?.includes('pin') || session.attendance_method === 'pin') && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div className="text-center max-w-sm mx-auto py-4 space-y-3">
               <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
                 <KeyRound className="w-4 h-4 text-amber-600" />
                 <span>Temporary Session PIN</span>
@@ -404,11 +409,13 @@ export default function SessionLiveDetailPage() {
               <p className="text-xs text-slate-500">
                 Announce this 6-digit PIN to participants to submit their attendance directly from their portal.
               </p>
+              </div>
             </div>
           )}
 
-          {session.attendance_method === 'gps' && (
-            <div className="text-center max-w-md mx-auto py-3 space-y-2">
+          {(session.allowed_methods?.includes('gps') || session.attendance_method === 'gps') && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div className="text-center max-w-md mx-auto py-3 space-y-2">
               <div className="flex items-center justify-center gap-2 text-xs font-bold text-emerald-700">
                 <MapPin className="w-4 h-4 text-emerald-600" />
                 <span>GPS Location Verification Active</span>
@@ -419,6 +426,7 @@ export default function SessionLiveDetailPage() {
               <p className="text-[11px] text-slate-400">
                 Participants click "Submit GPS Location" on their mobile device to record presence.
               </p>
+              </div>
             </div>
           )}
         </div>

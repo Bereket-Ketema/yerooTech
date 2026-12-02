@@ -38,6 +38,7 @@ class AttendanceSession(TenantOwnedModel):
         choices=Method.choices,
         default=Method.QR_CODE
     )
+    allowed_methods = models.JSONField(default=list, blank=True)
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
@@ -71,9 +72,18 @@ class AttendanceSession(TenantOwnedModel):
         return f'{self.title} - {self.group.name} ({self.session_date})'
 
     def save(self, *args, **kwargs):
-        if self.attendance_method == self.Method.PIN and not self.pin_code:
+        if not self.allowed_methods:
+            self.allowed_methods = [self.attendance_method]
+        if self.supports_method(self.Method.PIN) and not self.pin_code:
             self.pin_code = generate_pin_code(6)
         super().save(*args, **kwargs)
+
+    @property
+    def effective_methods(self):
+        return self.allowed_methods or [self.attendance_method]
+
+    def supports_method(self, method: str) -> bool:
+        return method in self.effective_methods
 
     @property
     def is_active(self):

@@ -77,6 +77,7 @@ export interface AttendanceSession {
   start_time?: string;
   end_time?: string;
   attendance_method: AttendanceMethod;
+  allowed_methods?: AttendanceMethod[];
   status: SessionStatus;
   qr_token: string;
   gps_latitude?: number;
