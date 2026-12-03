@@ -149,3 +149,4 @@ export const api = {
     }),
   delete: <T>(endpoint: string) => request<T>(endpoint, { method: 'DELETE' }),
 };
+

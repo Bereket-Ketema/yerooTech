@@ -89,3 +89,4 @@ export interface AttendanceRecord {
   is_manually_modified: boolean;
   modification_reason?: string;
 }
+
