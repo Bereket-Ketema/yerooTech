@@ -20,10 +20,10 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "start": "node -r ./polyfills.node.js ./node_modules/.bin/expo start",
+    "android": "node -r ./polyfills.node.js ./node_modules/.bin/expo start --android",
+    "ios": "node -r ./polyfills.node.js ./node_modules/.bin/expo start --ios",
+    "web": "node -r ./polyfills.node.js ./node_modules/.bin/expo start --web"
   },
   "private": true
 }
