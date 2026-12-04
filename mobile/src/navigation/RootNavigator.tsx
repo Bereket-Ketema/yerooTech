@@ -1,13 +1,15 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../lib/auth-context';
 
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterParticipantScreen } from '../screens/auth/RegisterParticipantScreen';
+
 import { ParticipantHomeScreen } from '../screens/participant/ParticipantHomeScreen';
 import { ScanQRScreen } from '../screens/participant/ScanQRScreen';
 import { GPSCheckInScreen } from '../screens/participant/GPSCheckInScreen';
@@ -17,36 +19,93 @@ import { ParticipantHistoryScreen } from '../screens/participant/ParticipantHist
 import { ParticipantNotificationsScreen } from '../screens/participant/ParticipantNotificationsScreen';
 import { ParticipantProfileScreen } from '../screens/participant/ParticipantProfileScreen';
 
+import { TakerDashboardScreen } from '../screens/taker/TakerDashboardScreen';
+import { TakerGroupsScreen } from '../screens/taker/TakerGroupsScreen';
+import { TakerGroupDetailScreen } from '../screens/taker/TakerGroupDetailScreen';
+import { TakerSessionsScreen } from '../screens/taker/TakerSessionsScreen';
+import { TakerSessionDetailScreen } from '../screens/taker/TakerSessionDetailScreen';
+import { TakerParticipantsScreen } from '../screens/taker/TakerParticipantsScreen';
+import { TakerReportsScreen } from '../screens/taker/TakerReportsScreen';
+import { TakerProfileScreen } from '../screens/taker/TakerProfileScreen';
+
 const AuthStack = createNativeStackNavigator();
 const ParticipantStack = createNativeStackNavigator();
+const TakerStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+function createTabScreenOptions(
+  iconMap: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }>,
+  bottomInset: number
+) {
+  const bottomPad = Math.max(bottomInset, 12);
+  return ({ route }: any) => ({
+    headerShown: false,
+    tabBarActiveTintColor: '#2563EB',
+    tabBarInactiveTintColor: '#64748B',
+    tabBarLabelStyle: {
+      fontSize: 11,
+      fontWeight: '700' as const,
+      marginTop: 2,
+    },
+    tabBarIconStyle: {
+      width: 52,
+      height: 32,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+    },
+    tabBarStyle: {
+      backgroundColor: '#FFFFFF',
+      borderTopWidth: 1,
+      borderTopColor: '#E2E8F0',
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      height: 62 + bottomPad,
+      paddingTop: 8,
+      paddingBottom: bottomPad,
+      shadowColor: '#0F172A',
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 12,
+      elevation: 10,
+    },
+    tabBarIcon: ({ focused, color }: { focused: boolean; color: string }) => {
+      const entry = iconMap[route.name] || { active: 'ellipse', inactive: 'ellipse-outline' };
+      return (
+        <View
+          pointerEvents="none"
+          style={[styles.iconPill, focused && styles.iconPillActive]}
+        >
+          <Ionicons
+            name={focused ? entry.active : entry.inactive}
+            size={21}
+            color={color}
+          />
+        </View>
+      );
+    },
+  });
+}
+
+const PARTICIPANT_ICONS: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
+  Home: { active: 'home', inactive: 'home-outline' },
+  ScanQR: { active: 'qr-code', inactive: 'qr-code-outline' },
+  Groups: { active: 'school', inactive: 'school-outline' },
+  History: { active: 'calendar', inactive: 'calendar-outline' },
+  Profile: { active: 'person', inactive: 'person-outline' },
+};
+
+const TAKER_ICONS: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
+  Dashboard: { active: 'grid', inactive: 'grid-outline' },
+  Groups: { active: 'layers', inactive: 'layers-outline' },
+  Sessions: { active: 'calendar', inactive: 'calendar-outline' },
+  Students: { active: 'people', inactive: 'people-outline' },
+  Reports: { active: 'bar-chart', inactive: 'bar-chart-outline' },
+};
+
 function ParticipantTabs() {
+  const insets = useSafeAreaInsets();
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: '#2563EB',
-        tabBarInactiveTintColor: '#64748B',
-        tabBarStyle: {
-          borderTopColor: '#E2E8F0',
-          backgroundColor: '#FFFFFF',
-          height: 60,
-          paddingBottom: 6,
-          paddingTop: 6,
-        },
-        tabBarIcon: ({ color, size }) => {
-          const icons: Record<string, keyof typeof Ionicons.glyphMap> = {
-            Home: 'home-outline',
-            ScanQR: 'qr-code-outline',
-            Groups: 'school-outline',
-            History: 'calendar-outline',
-            Profile: 'person-outline',
-          };
-          return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={size} color={color} />;
-        },
-      })}
-    >
+    <Tab.Navigator screenOptions={createTabScreenOptions(PARTICIPANT_ICONS, insets.bottom)}>
       <Tab.Screen name="Home" component={ParticipantHomeScreen} />
       <Tab.Screen name="ScanQR" component={ScanQRScreen} options={{ title: 'Scan QR' }} />
       <Tab.Screen name="Groups" component={ParticipantGroupsScreen} />
@@ -83,18 +142,48 @@ function ParticipantNavigator() {
   );
 }
 
-function TakerPlaceholderScreen() {
-  const { user, logout } = useAuth();
+function TakerTabs() {
+  const insets = useSafeAreaInsets();
   return (
-    <View style={styles.center}>
-      <Text style={styles.title}>Attendance Taker Mobile</Text>
-      <Text style={styles.sub}>
-        Signed in as {user?.full_name} ({user?.email}). The Attendance Taker mobile workspace will be added in the next cycle.
-      </Text>
-      <TouchableOpacity style={styles.btn} onPress={logout}>
-        <Text style={styles.btnText}>Sign Out</Text>
-      </TouchableOpacity>
-    </View>
+    <Tab.Navigator screenOptions={createTabScreenOptions(TAKER_ICONS, insets.bottom)}>
+      <Tab.Screen name="Dashboard" component={TakerDashboardScreen} />
+      <Tab.Screen name="Groups" component={TakerGroupsScreen} />
+      <Tab.Screen name="Sessions" component={TakerSessionsScreen} />
+      <Tab.Screen name="Students" component={TakerParticipantsScreen} />
+      <Tab.Screen name="Reports" component={TakerReportsScreen} />
+    </Tab.Navigator>
+  );
+}
+
+function TakerNavigator() {
+  return (
+    <TakerStack.Navigator>
+      <TakerStack.Screen
+        name="TakerTabs"
+        component={TakerTabs}
+        options={{ headerShown: false }}
+      />
+      <TakerStack.Screen
+        name="TakerGroupDetail"
+        component={TakerGroupDetailScreen}
+        options={{ title: 'Group Details' }}
+      />
+      <TakerStack.Screen
+        name="TakerSessionDetail"
+        component={TakerSessionDetailScreen}
+        options={{ title: 'Session Control' }}
+      />
+      <TakerStack.Screen
+        name="TakerProfile"
+        component={TakerProfileScreen}
+        options={{ title: 'Profile & Organization' }}
+      />
+      <TakerStack.Screen
+        name="Notifications"
+        component={ParticipantNotificationsScreen}
+        options={{ title: 'Notifications' }}
+      />
+    </TakerStack.Navigator>
   );
 }
 
@@ -119,16 +208,27 @@ export function RootNavigator() {
       ) : user.role === 'participant' ? (
         <ParticipantNavigator />
       ) : (
-        <TakerPlaceholderScreen />
+        <TakerNavigator />
       )}
     </NavigationContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#F8FAFC', gap: 12 },
-  title: { fontSize: 20, fontWeight: '800', color: '#0F172A' },
-  sub: { fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 20 },
-  btn: { backgroundColor: '#2563EB', paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12, marginTop: 8 },
-  btnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F8FAFC',
+  },
+  iconPill: {
+    width: 46,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconPillActive: {
+    backgroundColor: '#EFF6FF',
+  },
 });
