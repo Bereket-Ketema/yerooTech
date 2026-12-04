@@ -169,3 +169,4 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
 });
+

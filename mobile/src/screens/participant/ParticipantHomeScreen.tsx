@@ -298,3 +298,4 @@ const styles = StyleSheet.create({
   },
   actionBtnText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
 });
+

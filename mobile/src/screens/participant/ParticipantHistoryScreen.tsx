@@ -118,3 +118,4 @@ const styles = StyleSheet.create({
   meta: { fontSize: 11, fontWeight: '600', color: '#475569' },
   dateText: { fontSize: 11, color: '#94A3B8' },
 });
+

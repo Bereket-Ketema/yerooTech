@@ -172,3 +172,4 @@ const styles = StyleSheet.create({
   message: { fontSize: 12, color: '#475569', lineHeight: 18 },
   date: { fontSize: 10, color: '#94A3B8' },
 });
+

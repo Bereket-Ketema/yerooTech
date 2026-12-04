@@ -43,6 +43,16 @@ export interface AttendanceGroup {
   created_at: string;
 }
 
+export interface GroupMember {
+  id: string;
+  group: string;
+  group_name: string;
+  participant: User;
+  status: 'active' | 'removed' | 'left';
+  joined_at: string;
+  joined_via: string;
+}
+
 export type AttendanceMethod = 'qr_code' | 'gps' | 'manual' | 'pin' | 'nfc';
 export type SessionStatus = 'scheduled' | 'active' | 'paused' | 'closed' | 'cancelled';
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';

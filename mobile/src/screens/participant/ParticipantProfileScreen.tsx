@@ -243,3 +243,4 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.6 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
 });
+

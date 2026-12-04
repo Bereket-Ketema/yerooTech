@@ -206,3 +206,4 @@ const styles = StyleSheet.create({
   groupDesc: { fontSize: 12, color: '#64748B' },
   groupMeta: { fontSize: 11, color: '#94A3B8', marginTop: 2 },
 });
+

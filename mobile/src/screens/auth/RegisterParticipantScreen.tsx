@@ -236,3 +236,4 @@ const styles = StyleSheet.create({
   disabledBtn: { opacity: 0.6 },
   primaryBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
 });
+
