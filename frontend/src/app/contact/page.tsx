@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { PublicNavbar } from '@/components/PublicNavbar';
 import { PublicFooter } from '@/components/PublicFooter';
+import { SectionCurve } from '@/components/SectionCurve';
 import { Mail, MapPin, Phone, User, Send, CheckCircle2, MessageSquare } from 'lucide-react';
 
 export default function ContactPage() {
@@ -25,15 +26,15 @@ export default function ContactPage() {
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex flex-col">
       <PublicNavbar />
 
-      {/* Header Banner */}
-      <section className="relative overflow-hidden bg-slate-950 text-white py-16 px-4 sm:px-6 lg:px-12">
+      {/* Header Banner with Sweeping Curve */}
+      <section className="relative overflow-hidden bg-slate-950 text-white pt-16">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-30"
           style={{ backgroundImage: "url('/images/team-meeting.jpg')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-indigo-950/80" />
 
-        <div className="relative z-10 max-w-5xl mx-auto">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-12 pb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-indigo-200 mb-4">
             <MessageSquare className="w-3.5 h-3.5 text-emerald-300" />
             <span>Contact Us</span>
@@ -45,6 +46,7 @@ export default function ContactPage() {
             Have questions about onboarding your school, university department, or corporate team? Reach out and our team will respond promptly.
           </p>
         </div>
+        <SectionCurve fillClassName="fill-slate-100 dark:fill-slate-950 relative z-10" />
       </section>
 
       {/* Contact Content */}

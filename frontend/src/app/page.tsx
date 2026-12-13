@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { PublicNavbar } from '@/components/PublicNavbar';
 import { PublicFooter } from '@/components/PublicFooter';
+import { SectionCurve } from '@/components/SectionCurve';
 import {
   QrCode,
   MapPin,
@@ -25,17 +26,17 @@ export default function LandingPage() {
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex flex-col">
       <PublicNavbar />
 
-      {/* Hero Section with Full-Bleed Attendance Lecture Hall Background */}
-      <section className="relative overflow-hidden bg-slate-950 text-white">
+      {/* Hero Section (Unified with About & Contact Hero Background + Sweeping Curve) */}
+      <section className="relative overflow-hidden bg-slate-950 text-white pt-16 sm:pt-24">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-35"
           style={{ backgroundImage: "url('/images/hero-attendance.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-950/95 via-slate-900/85 to-indigo-950/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-brand-900/75" />
 
-        <div className="relative z-10 pt-16 sm:pt-24 pb-20 sm:pb-28 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
+        <div className="relative z-10 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
           <div className="max-w-3xl">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-white">
               Smart Attendance for{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300">
                 Schools, Teams &amp; Meetings
@@ -80,6 +81,7 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+        <SectionCurve fillClassName="fill-slate-100 dark:fill-slate-950 relative z-10" />
       </section>
 
       {/* Core Methods */}

@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { PublicNavbar } from '@/components/PublicNavbar';
 import { PublicFooter } from '@/components/PublicFooter';
+import { SectionCurve } from '@/components/SectionCurve';
 import { ShieldCheck, Users, Globe, ArrowRight, CheckCircle2, Camera, Code2, Smartphone } from 'lucide-react';
 
 export default function AboutPage() {
@@ -11,15 +12,15 @@ export default function AboutPage() {
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex flex-col">
       <PublicNavbar />
 
-      {/* Banner */}
-      <section className="relative overflow-hidden bg-slate-950 text-white py-20 px-4 sm:px-6 lg:px-12">
+      {/* Banner with Sweeping Curve */}
+      <section className="relative overflow-hidden bg-slate-950 text-white pt-20">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-35"
           style={{ backgroundImage: "url('/images/campus-hall.jpg')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-brand-900/75" />
 
-        <div className="relative z-10 max-w-5xl mx-auto">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-12 pb-12">
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight max-w-3xl">
             Modernizing Attendance for Campuses, Classrooms &amp; Organizations
           </h1>
@@ -27,6 +28,7 @@ export default function AboutPage() {
             YerooTech was built to eliminate manual roll-call delays, paper errors, and proxy sign-ins—giving instructors and administrators instant visibility across web and mobile.
           </p>
         </div>
+        <SectionCurve fillClassName="fill-slate-100 dark:fill-slate-950 relative z-10" />
       </section>
 
       {/* Creator / Product Owner Card */}
