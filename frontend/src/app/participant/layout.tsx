@@ -68,10 +68,18 @@ export default function ParticipantLayout({
           </Link>
         </div>
       )}
-      <div className="flex flex-1 min-w-0">
+      <div className="flex flex-1 min-w-0 relative">
         <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">
-          {children}
+        <main className="flex-1 min-w-0 relative">
+          <div
+            className="h-28 sm:h-36 w-full bg-cover bg-center relative"
+            style={{ backgroundImage: "url('/images/campus-hall.jpg')" }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-100/85 to-slate-100 dark:from-slate-950/60 dark:via-slate-950/85 dark:to-slate-950" />
+          </div>
+          <div className="-mt-16 sm:-mt-20 relative z-10 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">
+            {children}
+          </div>
         </main>
       </div>
 

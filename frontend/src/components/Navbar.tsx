@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { Bell, LogOut, Menu, ShieldAlert } from 'lucide-react';
 import { Badge } from './Badge';
+import { ThemeToggle } from './ThemeToggle';
 import { api } from '@/lib/api';
 
 interface NavbarProps {
@@ -69,7 +70,8 @@ export function Navbar({ onMenuClick }: NavbarProps) {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <ThemeToggle />
           <Link
             href={
               user.role === 'attendance_taker'

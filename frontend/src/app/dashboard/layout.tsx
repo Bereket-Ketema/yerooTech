@@ -33,12 +33,20 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-950 flex flex-col">
       <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
-      <div className="flex flex-1 min-w-0">
+      <div className="flex flex-1 min-w-0 relative">
         <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-          {children}
+        <main className="flex-1 min-w-0 relative">
+          <div
+            className="h-32 sm:h-40 w-full bg-cover bg-center relative"
+            style={{ backgroundImage: "url('/images/hero-attendance.jpg')" }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-100/85 to-slate-100 dark:from-slate-950/60 dark:via-slate-950/85 dark:to-slate-950" />
+          </div>
+          <div className="-mt-20 sm:-mt-24 relative z-10 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+            {children}
+          </div>
         </main>
       </div>
     </div>
