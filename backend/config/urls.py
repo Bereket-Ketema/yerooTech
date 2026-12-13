@@ -14,7 +14,7 @@ urlpatterns = [
     re_path(r'^api/v1/participants/', include('apps.participants.urls')),
     re_path(r'^api/v1/attendance/', include('apps.attendance.urls')),
     re_path(r'^api/v1/reports/', include('apps.reports.urls')),
-    re_path(r'^api/v1/notifications/', include('apps.notifications.urls')),
+    re_path(r'^api/v1/notifications/?', include('apps.notifications.urls')),
     re_path(r'^api/v1/subscriptions/', include('apps.subscriptions.urls')),
     re_path(r'^api/v1/platform/', include('apps.tenants.admin_urls')),
 ]
