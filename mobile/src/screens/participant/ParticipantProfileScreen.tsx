@@ -10,12 +10,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../lib/auth-context';
+import { useTheme } from '../../lib/theme-context';
 import { api } from '../../lib/api';
 import { PasswordInput } from '../../components/PasswordInput';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export function ParticipantProfileScreen() {
   const { user, logout, refreshProfile } = useAuth();
+  const { colors } = useTheme();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profileMsg, setProfileMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -96,16 +99,19 @@ export function ParticipantProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.title}>Profile & Settings</Text>
-            <Text style={styles.subtitle}>{user?.email}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.title, { color: colors.text }]}>Profile &amp; Settings</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>{user?.email}</Text>
           </View>
-          <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
-            <Text style={styles.logoutText}>Sign Out</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <ThemeToggle />
+            <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+              <Text style={styles.logoutText}>Sign Out</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {loading ? (

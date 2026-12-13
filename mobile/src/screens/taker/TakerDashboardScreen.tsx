@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  ImageBackground,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -11,12 +12,15 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../lib/auth-context';
+import { useTheme } from '../../lib/theme-context';
 import { api } from '../../lib/api';
 import { AttendanceSession } from '../../lib/types';
 import { StatusBadge } from '../../components/StatusBadge';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export function TakerDashboardScreen({ navigation }: any) {
   const { user } = useAuth();
+  const { colors } = useTheme();
   const [stats, setStats] = useState<any>(null);
   const [recentSessions, setRecentSessions] = useState<AttendanceSession[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -50,7 +54,7 @@ export function TakerDashboardScreen({ navigation }: any) {
   }, [loadData, navigation]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
@@ -63,38 +67,46 @@ export function TakerDashboardScreen({ navigation }: any) {
           />
         }
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.greeting}>Instructor Workspace</Text>
-            <Text style={styles.name} numberOfLines={1}>
-              {user?.full_name || 'Attendance Taker'}
-            </Text>
-          </View>
+        {/* Hero Banner with Team Meeting Background */}
+        <ImageBackground
+          source={require('../../../assets/images/team-meeting.jpg')}
+          style={styles.heroBanner}
+          imageStyle={{ borderRadius: 20 }}
+        >
+          <View style={styles.heroOverlay} />
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <Text style={styles.greetingLight}>Instructor Workspace</Text>
+              <Text style={styles.nameLight} numberOfLines={1}>
+                {user?.full_name || 'Attendance Taker'}
+              </Text>
+            </View>
 
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.iconBtn}
-              onPress={() => navigation.navigate('Notifications')}
-            >
-              <Ionicons name="notifications-outline" size={20} color="#0F172A" />
-              {unreadCount > 0 && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </Text>
-                </View>
-              )}
-            </TouchableOpacity>
+            <View style={styles.headerActions}>
+              <ThemeToggle />
+              <TouchableOpacity
+                style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+                onPress={() => navigation.navigate('Notifications')}
+              >
+                <Ionicons name="notifications-outline" size={19} color={colors.text} />
+                {unreadCount > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.iconBtn}
-              onPress={() => navigation.navigate('TakerProfile')}
-            >
-              <Ionicons name="person-circle-outline" size={22} color="#0F172A" />
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+                onPress={() => navigation.navigate('TakerProfile')}
+              >
+                <Ionicons name="person-circle-outline" size={21} color={colors.text} />
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </ImageBackground>
 
         {user?.account_status === 'pending' && (
           <View style={styles.pendingBanner}>
@@ -107,21 +119,21 @@ export function TakerDashboardScreen({ navigation }: any) {
 
         {/* KPI Cards */}
         <View style={styles.kpiGrid}>
-          <View style={[styles.kpiCard, { borderLeftColor: '#2563EB' }]}>
-            <Text style={styles.kpiLabel}>GROUPS</Text>
-            <Text style={styles.kpiValue}>{stats?.total_groups ?? 0}</Text>
+          <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: '#4F46E5' }]}>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>GROUPS</Text>
+            <Text style={[styles.kpiValue, { color: colors.text }]}>{stats?.total_groups ?? 0}</Text>
           </View>
-          <View style={[styles.kpiCard, { borderLeftColor: '#059669' }]}>
-            <Text style={styles.kpiLabel}>STUDENTS</Text>
-            <Text style={styles.kpiValue}>{stats?.total_participants ?? 0}</Text>
+          <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: '#059669' }]}>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>STUDENTS</Text>
+            <Text style={[styles.kpiValue, { color: colors.text }]}>{stats?.total_participants ?? 0}</Text>
           </View>
-          <View style={[styles.kpiCard, { borderLeftColor: '#D97706' }]}>
-            <Text style={styles.kpiLabel}>TOTAL SESSIONS</Text>
-            <Text style={styles.kpiValue}>{stats?.total_sessions ?? 0}</Text>
+          <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: '#D97706' }]}>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>TOTAL SESSIONS</Text>
+            <Text style={[styles.kpiValue, { color: colors.text }]}>{stats?.total_sessions ?? 0}</Text>
           </View>
-          <View style={[styles.kpiCard, { borderLeftColor: '#7C3AED' }]}>
-            <Text style={styles.kpiLabel}>TODAY PRESENT</Text>
-            <Text style={styles.kpiValue}>{stats?.today_present ?? 0}</Text>
+          <View style={[styles.kpiCard, { backgroundColor: colors.card, borderColor: colors.border, borderLeftColor: '#7C3AED' }]}>
+            <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>TODAY PRESENT</Text>
+            <Text style={[styles.kpiValue, { color: colors.text }]}>{stats?.today_present ?? 0}</Text>
           </View>
         </View>
 
@@ -146,19 +158,19 @@ export function TakerDashboardScreen({ navigation }: any) {
 
         {/* Recent Sessions */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Sessions</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Sessions</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Sessions')}>
-            <Text style={styles.seeAll}>See All</Text>
+            <Text style={[styles.seeAll, { color: colors.primary }]}>See All</Text>
           </TouchableOpacity>
         </View>
 
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 20 }} color="#2563EB" />
+          <ActivityIndicator style={{ marginTop: 20 }} color={colors.primary} />
         ) : recentSessions.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Ionicons name="calendar-outline" size={32} color="#94A3B8" />
-            <Text style={styles.emptyTitle}>No Sessions Yet</Text>
-            <Text style={styles.emptySub}>
+          <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Ionicons name="calendar-outline" size={32} color={colors.textMuted} />
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>No Sessions Yet</Text>
+            <Text style={[styles.emptySub, { color: colors.textMuted }]}>
               Create a group and start your first attendance session.
             </Text>
           </View>
@@ -167,15 +179,15 @@ export function TakerDashboardScreen({ navigation }: any) {
             {recentSessions.map((sess) => (
               <TouchableOpacity
                 key={sess.id}
-                style={styles.sessionCard}
+                style={[styles.sessionCard, { backgroundColor: colors.card, borderColor: colors.border }]}
                 onPress={() => navigation.navigate('TakerSessionDetail', { sessionId: sess.id })}
               >
                 <View style={styles.sessionTop}>
-                  <Text style={styles.groupName}>{sess.group_name}</Text>
+                  <Text style={[styles.groupName, { color: colors.primary }]}>{sess.group_name}</Text>
                   <StatusBadge status={sess.status} />
                 </View>
-                <Text style={styles.sessionTitle}>{sess.title}</Text>
-                <Text style={styles.sessionMeta}>
+                <Text style={[styles.sessionTitle, { color: colors.text }]}>{sess.title}</Text>
+                <Text style={[styles.sessionMeta, { color: colors.textMuted }]}>
                   {sess.session_date} • {sess.total_records} records ({sess.present_count} present)
                 </Text>
               </TouchableOpacity>
@@ -188,16 +200,30 @@ export function TakerDashboardScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F8FAFC' },
+  safe: { flex: 1, backgroundColor: '#F1F5F9' },
   scroll: { padding: 18, paddingBottom: 36, gap: 16 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  heroBanner: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    padding: 18,
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    borderRadius: 20,
+  },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   headerLeft: { flex: 1 },
-  greeting: { fontSize: 12, color: '#64748B', fontWeight: '600' },
-  name: { fontSize: 22, fontWeight: '900', color: '#0F172A' },
-  headerActions: { flexDirection: 'row', gap: 8 },
+  greetingLight: { fontSize: 12, color: '#CBD5E1', fontWeight: '600' },
+  nameLight: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
+  headerActions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   iconBtn: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,

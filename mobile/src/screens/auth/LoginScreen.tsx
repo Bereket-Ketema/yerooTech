@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -13,10 +14,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../lib/auth-context';
+import { useTheme } from '../../lib/theme-context';
 import { PasswordInput } from '../../components/PasswordInput';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export function LoginScreen({ navigation }: any) {
   const { login } = useAuth();
+  const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,21 +44,32 @@ export function LoginScreen({ navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.flex}
-      >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.brand}>
-            <View style={styles.logo}>
-              <Text style={styles.logoText}>Y</Text>
+    <ImageBackground
+      source={require('../../../assets/images/hero-attendance.jpg')}
+      style={styles.bgImage}
+      resizeMode="cover"
+    >
+      <View style={styles.bgOverlay} />
+      <SafeAreaView style={styles.safe}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.flex}
+        >
+          <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            <View style={styles.topRow}>
+              <ThemeToggle />
             </View>
-            <Text style={styles.title}>YerooTech</Text>
-            <Text style={styles.subtitle}>Sign in to your attendance portal</Text>
-          </View>
+            <View style={styles.brand}>
+              <View style={styles.logo}>
+                <Text style={styles.logoText}>Y</Text>
+              </View>
+              <Text style={[styles.title, { color: '#FFFFFF' }]}>YerooTech</Text>
+              <Text style={[styles.subtitle, { color: '#CBD5E1' }]}>
+                Sign in to your attendance portal
+              </Text>
+            </View>
 
-          <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {error && (
               <View style={styles.errorBox}>
                 <Ionicons name="alert-circle" size={18} color="#BE123C" />
@@ -63,7 +78,7 @@ export function LoginScreen({ navigation }: any) {
             )}
 
             <View style={styles.field}>
-              <Text style={styles.label}>EMAIL ADDRESS</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>EMAIL ADDRESS</Text>
               <TextInput
                 value={email}
                 onChangeText={setEmail}
@@ -71,12 +86,12 @@ export function LoginScreen({ navigation }: any) {
                 placeholderTextColor="#94A3B8"
                 keyboardType="email-address"
                 autoCapitalize="none"
-                style={styles.input}
+                style={[styles.input, { backgroundColor: colors.inputBg, borderColor: colors.border, color: colors.text }]}
               />
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>PASSWORD</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>PASSWORD</Text>
               <PasswordInput
                 value={password}
                 onChangeText={setPassword}
@@ -100,27 +115,27 @@ export function LoginScreen({ navigation }: any) {
               <Text style={styles.demoHeading}>QUICK DEMO FILL</Text>
               <View style={styles.demoRow}>
                 <TouchableOpacity
-                  style={styles.demoBtn}
+                  style={[styles.demoBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
                   onPress={() => {
                     setError(null);
                     setEmail('student1@yerootech.com');
                     setPassword('Student@123456');
                   }}
                 >
-                  <Text style={styles.demoTitle}>Participant</Text>
-                  <Text style={styles.demoSub}>student1@yerootech.com</Text>
+                  <Text style={[styles.demoTitle, { color: colors.text }]}>Participant</Text>
+                  <Text style={[styles.demoSub, { color: colors.textMuted }]}>student1@yerootech.com</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={styles.demoBtn}
+                  style={[styles.demoBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
                   onPress={() => {
                     setError(null);
                     setEmail('taker@yerootech.com');
                     setPassword('Taker@123456');
                   }}
                 >
-                  <Text style={styles.demoTitle}>Taker</Text>
-                  <Text style={styles.demoSub}>taker@yerootech.com</Text>
+                  <Text style={[styles.demoTitle, { color: colors.text }]}>Taker</Text>
+                  <Text style={[styles.demoSub, { color: colors.textMuted }]}>taker@yerootech.com</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -129,7 +144,7 @@ export function LoginScreen({ navigation }: any) {
               style={styles.footerLink}
               onPress={() => navigation.navigate('RegisterParticipant')}
             >
-              <Text style={styles.footerText}>
+              <Text style={[styles.footerText, { color: colors.textMuted }]}>
                 New student / participant?{' '}
                 <Text style={styles.footerHighlight}>Register here</Text>
               </Text>
@@ -138,11 +153,22 @@ export function LoginScreen({ navigation }: any) {
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F8FAFC' },
+  bgImage: { flex: 1 },
+  bgOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+  },
+  safe: { flex: 1 },
+  topRow: { alignItems: 'flex-end', marginBottom: 8 },
   flex: { flex: 1 },
   scroll: {
     flexGrow: 1,

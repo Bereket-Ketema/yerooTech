@@ -1,11 +1,12 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../lib/auth-context';
+import { ThemeColors, useTheme } from '../lib/theme-context';
 
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterParticipantScreen } from '../screens/auth/RegisterParticipantScreen';
@@ -35,13 +36,14 @@ const Tab = createBottomTabNavigator();
 
 function createTabScreenOptions(
   iconMap: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }>,
-  bottomInset: number
+  bottomInset: number,
+  colors: ThemeColors
 ) {
   const bottomPad = Math.max(bottomInset, 12);
   return ({ route }: any) => ({
     headerShown: false,
-    tabBarActiveTintColor: '#2563EB',
-    tabBarInactiveTintColor: '#64748B',
+    tabBarActiveTintColor: colors.primary,
+    tabBarInactiveTintColor: colors.textMuted,
     tabBarLabelStyle: {
       fontSize: 11,
       fontWeight: '700' as const,
@@ -54,9 +56,9 @@ function createTabScreenOptions(
       justifyContent: 'center' as const,
     },
     tabBarStyle: {
-      backgroundColor: '#FFFFFF',
+      backgroundColor: colors.tabBg,
       borderTopWidth: 1,
-      borderTopColor: '#E2E8F0',
+      borderTopColor: colors.border,
       borderTopLeftRadius: 20,
       borderTopRightRadius: 20,
       height: 62 + bottomPad,
@@ -73,7 +75,10 @@ function createTabScreenOptions(
       return (
         <View
           pointerEvents="none"
-          style={[styles.iconPill, focused && styles.iconPillActive]}
+          style={[
+            styles.iconPill,
+            focused && { backgroundColor: colors.primarySoft },
+          ]}
         >
           <Ionicons
             name={focused ? entry.active : entry.inactive}
@@ -104,8 +109,9 @@ const TAKER_ICONS: Record<string, { active: keyof typeof Ionicons.glyphMap; inac
 
 function ParticipantTabs() {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   return (
-    <Tab.Navigator screenOptions={createTabScreenOptions(PARTICIPANT_ICONS, insets.bottom)}>
+    <Tab.Navigator screenOptions={createTabScreenOptions(PARTICIPANT_ICONS, insets.bottom, colors)}>
       <Tab.Screen name="Home" component={ParticipantHomeScreen} />
       <Tab.Screen name="ScanQR" component={ScanQRScreen} options={{ title: 'Scan QR' }} />
       <Tab.Screen name="Groups" component={ParticipantGroupsScreen} />
@@ -144,8 +150,9 @@ function ParticipantNavigator() {
 
 function TakerTabs() {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   return (
-    <Tab.Navigator screenOptions={createTabScreenOptions(TAKER_ICONS, insets.bottom)}>
+    <Tab.Navigator screenOptions={createTabScreenOptions(TAKER_ICONS, insets.bottom, colors)}>
       <Tab.Screen name="Dashboard" component={TakerDashboardScreen} />
       <Tab.Screen name="Groups" component={TakerGroupsScreen} />
       <Tab.Screen name="Sessions" component={TakerSessionsScreen} />
@@ -189,17 +196,30 @@ function TakerNavigator() {
 
 export function RootNavigator() {
   const { user, loading } = useAuth();
+  const { isDark, colors } = useTheme();
+
+  const navTheme = {
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme.colors : DefaultTheme.colors),
+      background: colors.bg,
+      card: colors.card,
+      text: colors.text,
+      border: colors.border,
+      primary: colors.primary,
+    },
+  };
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+      <View style={[styles.center, { backgroundColor: colors.bg }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navTheme}>
       {!user ? (
         <AuthStack.Navigator screenOptions={{ headerShown: false }}>
           <AuthStack.Screen name="Login" component={LoginScreen} />

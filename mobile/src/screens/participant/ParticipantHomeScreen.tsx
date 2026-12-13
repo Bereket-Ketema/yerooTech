@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  ImageBackground,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -11,11 +12,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../lib/auth-context';
+import { useTheme } from '../../lib/theme-context';
 import { api } from '../../lib/api';
 import { AttendanceSession } from '../../lib/types';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export function ParticipantHomeScreen({ navigation }: any) {
   const { user } = useAuth();
+  const { colors } = useTheme();
   const [sessions, setSessions] = useState<AttendanceSession[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -45,7 +49,7 @@ export function ParticipantHomeScreen({ navigation }: any) {
   }, [loadData, navigation]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
@@ -58,26 +62,38 @@ export function ParticipantHomeScreen({ navigation }: any) {
           />
         }
       >
-        {/* Top Bar */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Welcome back,</Text>
-            <Text style={styles.name}>{user?.full_name || 'Participant'}</Text>
+        {/* Hero Banner with Campus Background */}
+        <ImageBackground
+          source={require('../../../assets/images/campus-hall.jpg')}
+          style={styles.heroBanner}
+          imageStyle={{ borderRadius: 20 }}
+        >
+          <View style={styles.heroOverlay} />
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.greetingLight}>Welcome back,</Text>
+              <Text style={styles.nameLight} numberOfLines={1}>
+                {user?.full_name || 'Participant'}
+              </Text>
+            </View>
+            <View style={styles.headerActions}>
+              <ThemeToggle />
+              <TouchableOpacity
+                style={[styles.bellBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+                onPress={() => navigation.navigate('Notifications')}
+              >
+                <Ionicons name="notifications-outline" size={20} color={colors.text} />
+                {unreadCount > 0 && (
+                  <View style={styles.bellBadge}>
+                    <Text style={styles.bellBadgeText}>
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
-          <TouchableOpacity
-            style={styles.bellBtn}
-            onPress={() => navigation.navigate('Notifications')}
-          >
-            <Ionicons name="notifications-outline" size={22} color="#0F172A" />
-            {unreadCount > 0 && (
-              <View style={styles.bellBadge}>
-                <Text style={styles.bellBadgeText}>
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
+        </ImageBackground>
 
         {/* Temp password warning */}
         {user?.must_change_password && (
@@ -124,17 +140,17 @@ export function ParticipantHomeScreen({ navigation }: any) {
 
         {/* Active Sessions */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Active Sessions</Text>
-          <Text style={styles.sectionCount}>{sessions.length} live</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Active Sessions</Text>
+          <Text style={[styles.sectionCount, { color: colors.primary }]}>{sessions.length} live</Text>
         </View>
 
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 24 }} color="#2563EB" />
+          <ActivityIndicator style={{ marginTop: 24 }} color={colors.primary} />
         ) : sessions.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Ionicons name="calendar-outline" size={32} color="#94A3B8" />
-            <Text style={styles.emptyTitle}>No Active Sessions</Text>
-            <Text style={styles.emptySub}>
+          <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Ionicons name="calendar-outline" size={32} color={colors.textMuted} />
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>No Active Sessions</Text>
+            <Text style={[styles.emptySub, { color: colors.textMuted }]}>
               When your instructor starts a session in your group, it will appear here.
             </Text>
           </View>
@@ -147,12 +163,12 @@ export function ParticipantHomeScreen({ navigation }: any) {
                   : [sess.attendance_method];
 
               return (
-                <View key={sess.id} style={styles.sessionCard}>
+                <View key={sess.id} style={[styles.sessionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
                   <View style={styles.groupPill}>
                     <Text style={styles.groupPillText}>{sess.group_name}</Text>
                   </View>
-                  <Text style={styles.sessionTitle}>{sess.title}</Text>
-                  <Text style={styles.sessionMeta}>
+                  <Text style={[styles.sessionTitle, { color: colors.text }]}>{sess.title}</Text>
+                  <Text style={[styles.sessionMeta, { color: colors.textMuted }]}>
                     {sess.session_date} • {methods.map((m) => m.replace('_', ' ')).join(', ')}
                   </Text>
 
@@ -196,18 +212,40 @@ export function ParticipantHomeScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#F8FAFC' },
+  safe: { flex: 1, backgroundColor: '#F1F5F9' },
   scroll: { padding: 18, paddingBottom: 32, gap: 16 },
+  heroBanner: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    padding: 18,
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(15, 23, 42, 0.7)',
+    borderRadius: 20,
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 10,
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  greetingLight: { fontSize: 12, color: '#CBD5E1', fontWeight: '600' },
+  nameLight: { fontSize: 22, fontWeight: '900', color: '#FFFFFF' },
   greeting: { fontSize: 12, color: '#64748B', fontWeight: '600' },
   name: { fontSize: 22, fontWeight: '900', color: '#0F172A' },
   bellBtn: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,

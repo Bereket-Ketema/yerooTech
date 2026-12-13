@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../lib/theme-context';
 
 interface PasswordInputProps extends Omit<TextInputProps, 'secureTextEntry'> {
   hasError?: boolean;
@@ -14,14 +15,21 @@ interface PasswordInputProps extends Omit<TextInputProps, 'secureTextEntry'> {
 
 export function PasswordInput({ style, hasError, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
+  const { colors } = useTheme();
 
   return (
-    <View style={[styles.container, hasError && styles.errorBorder]}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.inputBg, borderColor: colors.border },
+        hasError && styles.errorBorder,
+      ]}
+    >
       <TextInput
         {...props}
         secureTextEntry={!visible}
         autoCapitalize="none"
-        style={[styles.input, style]}
+        style={[styles.input, { color: colors.text }, style]}
         placeholderTextColor="#94A3B8"
       />
       <TouchableOpacity
