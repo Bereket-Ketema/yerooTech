@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { PasswordInput } from '@/components/PasswordInput';
 import { PasswordStrengthMeter } from '@/components/PasswordStrengthMeter';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   Lock,
   Mail,
@@ -89,7 +88,6 @@ export default function RegisterParticipantPage() {
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
         </Link>
-        <ThemeToggle />
       </div>
       <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link href="/" className="inline-flex items-center gap-2 text-white font-black text-2xl tracking-tight">

@@ -15,7 +15,6 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { PasswordInput } from '@/components/PasswordInput';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -81,7 +80,6 @@ export default function LoginPage() {
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Home</span>
         </Link>
-        <ThemeToggle />
       </div>
       <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link href="/" className="inline-flex items-center gap-2 text-white font-black text-2xl tracking-tight">
